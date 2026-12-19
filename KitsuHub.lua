@@ -1,5 +1,5 @@
 _G.KitcetVersion = "1.1.0" -- KIT_CET: số phiên bản, chỉ đổi khi người dùng bảo
-_G.KitcetBuild = "b82" -- KIT_CET: số bản dựng nội bộ (tăng mỗi lần đẩy, dùng để làm mới bản lưu tạm)
+_G.KitcetBuild = "k2" -- KIT_CET: số bản dựng nội bộ (tăng mỗi lần đẩy, dùng để làm mới bản lưu tạm)
 -- KIT_CET: giao diện mới bo tròn (chỉ tắt khi bấm nút "Dùng giao diện cũ" -> file kitcet_classic_v2.txt)
 _G.KitcetModernUI = true
 -- KIT_CET: đã bỏ chế độ giao diện cũ, luôn dùng giao diện mới
@@ -12,13 +12,13 @@ _G.KitcetXmasYear = function()
 end
 
 -- KIT_CET: đoạn code chạy lại script sau khi nhảy server.
--- Dùng bản lưu trong máy (kitcet_cache.lua, làm mới sau 30 phút) để khỏi tải 3 MB từ GitHub mỗi lần nhảy
+-- Dùng bản lưu trong máy (kitsuhub_cache.lua, làm mới sau 30 phút) để khỏi tải 3 MB từ GitHub mỗi lần nhảy
 -- (nhiều acc tải liên tục sẽ bị GitHub chặn 429 -> loadstring trả nil -> "attempt to call a nil value").
 -- Tải hỏng thì thử lại 5 lần, vẫn hỏng thì báo lỗi rõ ràng thay vì lỗi nil.
 _G.KitcetReloadCode = function(url)
-	return 'if _G.KitcetQueuedRun or _G.loading or _G.atlas then return end _G.KitcetQueuedRun=true local U="' .. url .. '" local C="kitcet_cache.lua" local s,f '
+	return 'if _G.KitcetQueuedRun or _G.loading or _G.atlas then return end _G.KitcetQueuedRun=true local U="' .. url .. '" local C="kitsuhub_cache.lua" local s,f '
 		.. 'pcall(function() if isfile and isfile(C) and isfile(C..".t") and os.time()-(tonumber(readfile(C..".t")) or 0)<1800 then s=readfile(C) end end) '
-		.. 'if s then pcall(function() local v=game:HttpGet("https://raw.githubusercontent.com/baokhangle007/KIT_CET/main/version.txt") v=type(v)=="string" and v:match("b%d+") if v and not s:sub(1,300):find(\'"\'..v..\'"\',1,true) then s=nil end end) end '
+		.. 'if s then pcall(function() local v=game:HttpGet("https://raw.githubusercontent.com/baokhangle007/aaaaa/main/version_kitsu.txt") v=type(v)=="string" and v:match("k%d+") if v and not s:sub(1,300):find(\'"\'..v..\'"\',1,true) then s=nil end end) end '
 		.. 'if s then f=loadstring(s) end '
 		.. 'if not f then for i=1,5 do local ok,r=pcall(game.HttpGet,game,U) '
 		.. 'if ok and type(r)=="string" then f=loadstring(r) if f then pcall(writefile,C,r) pcall(writefile,C..".t",tostring(os.time())) break end end '
@@ -31,7 +31,7 @@ _G.KitcetQueueSelf = function()
 	local cfgTable = _G.KitcetCfgRef
 	if cfgTable and cfgTable.kchop and cfgTable.kchop.autoreload == false then return end
 	local q = queue_on_teleport or (syn and syn.queue_on_teleport) or (fluxus and fluxus.queue_on_teleport)
-	if q then pcall(q, _G.KitcetReloadCode("https://raw.githubusercontent.com/baokhangle007/KIT_CET/main/atlas_kitcet.lua")) end
+	if q then pcall(q, _G.KitcetReloadCode("https://raw.githubusercontent.com/baokhangle007/aaaaa/main/KitsuHub.lua")) end
 end
 
 -- KIT_CET: acc Scout chỉ đi dò, không cần đồ hoạ -> tự bật Super Anti Lag (tắt được bằng cfg.kchop.scoutsuper = false)
@@ -80221,7 +80221,7 @@ rbcUpgradeFolder.AddSwitch("Auto Upgrade Thông Minh", nil, "rbc", "smartupgrade
 					else
 						saveConfig()
 						_G.AtlasByBlubRequestedConfig=config2..".json"
-						loadstring(game:HttpGet("https://raw.githubusercontent.com/baokhangle007/KIT_CET/main/atlas_kitcet.lua"))()
+						loadstring(game:HttpGet("https://raw.githubusercontent.com/baokhangle007/aaaaa/main/KitsuHub.lua"))()
 					end
 				end, 86)
 
@@ -80234,7 +80234,7 @@ rbcUpgradeFolder.AddSwitch("Auto Upgrade Thông Minh", nil, "rbc", "smartupgrade
 					ui.Notify("Config", "Đã tắt hết, đang chạy lại script…")
 					_G.AtlasByBlubRequestedConfig = state.config .. ".json"
 					task.wait(0.5)
-					loadstring(game:HttpGet("https://raw.githubusercontent.com/baokhangle007/KIT_CET/main/atlas_kitcet.lua"))()
+					loadstring(game:HttpGet("https://raw.githubusercontent.com/baokhangle007/aaaaa/main/KitsuHub.lua"))()
 				end, 170)
 
 				Settings.AddHorizontalAlignment(10)
@@ -80288,7 +80288,7 @@ rbcUpgradeFolder.AddSwitch("Auto Upgrade Thông Minh", nil, "rbc", "smartupgrade
 						task.delay(1.5, function()
 							saveConfig()
 							_G.AtlasByBlubRequestedConfig = fileName
-							loadstring(game:HttpGet("https://raw.githubusercontent.com/baokhangle007/KIT_CET/main/atlas_kitcet.lua"))()
+							loadstring(game:HttpGet("https://raw.githubusercontent.com/baokhangle007/aaaaa/main/KitsuHub.lua"))()
 						end)
 						if configStore.importedPlaybookOff then
 							ui.Notify("Config", "Đã tắt Auto Playbook trong config vừa nhập (nó tự bật hết mọi thứ).\nMuốn dùng thì bật lại ở tab Progression.")
@@ -83393,7 +83393,7 @@ Are you sure you want to enable it?]])
 						dcSend("⏹️ Đã tắt Autofarm và Tự động Tiến trình")
 					end
 
-					local KITCET_URL = "https://raw.githubusercontent.com/baokhangle007/KIT_CET/main/atlas_kitcet.lua"
+					local KITCET_URL = "https://raw.githubusercontent.com/baokhangle007/aaaaa/main/KitsuHub.lua"
 					dcCommands.reload = function()
 						dcSend("♻️ Đang tải lại script từ GitHub…")
 						saveConfig()
@@ -83632,7 +83632,7 @@ Are you sure you want to enable it?]])
 					end, 80)
 
 					-- Báo khi repo GitHub có bản mới hơn bản đang chạy
-					local API = "https://api.github.com/repos/baokhangle007/KIT_CET/commits?path=atlas_kitcet.lua&per_page=1"
+					local API = "https://api.github.com/repos/baokhangle007/aaaaa/commits?path=KitsuHub.lua&per_page=1"
 					local updLabel = folder.AddLabel("Phiên bản: " .. (_G.KitcetVersion or "?") .. " (" .. tostring(_G.KitcetBuild or "?") .. ")")
 					-- Dùng chung kết quả cho mọi acc trên máy, 10 phút mới hỏi GitHub 1 lần
 					-- (GitHub chỉ cho 60 lần/giờ; acc Scout nhảy server liên tục sẽ hết lượt)
@@ -83666,14 +83666,14 @@ Are you sure you want to enable it?]])
 					end
 					local function applyUpdate(sha)
 						-- bỏ bản lưu cũ để lần chạy lại tải bản mới
-						pcall(function() if delfile and isfile and isfile("kitcet_cache.lua.t") then delfile("kitcet_cache.lua.t") end end)
+						pcall(function() if delfile and isfile and isfile("kitsuhub_cache.lua.t") then delfile("kitsuhub_cache.lua.t") end end)
 						local deadline = os.clock() + 1800
 						while busyNow() and os.clock() < deadline do task.wait(20) end
 						if state.kitcetDcSend then pcall(state.kitcetDcSend, "🔄 Đang tự cập nhật KitsuHub (vào lại server)") end
 						saveConfig(true)
 						-- tải đúng bản mới theo mã commit (không bị bộ nhớ đệm 5 phút của GitHub trả bản cũ)
 						local q = queue_on_teleport or (syn and syn.queue_on_teleport) or (fluxus and fluxus.queue_on_teleport)
-						if q then pcall(q, _G.KitcetReloadCode("https://raw.githubusercontent.com/baokhangle007/KIT_CET/" .. sha .. "/atlas_kitcet.lua")) end
+						if q then pcall(q, _G.KitcetReloadCode("https://raw.githubusercontent.com/baokhangle007/aaaaa/" .. sha .. "/KitsuHub.lua")) end
 						task.wait(2)
 						pcall(function() TeleportService:TeleportToPlaceInstance(game.PlaceId, game.JobId, localPlayer) end)
 					end
@@ -83702,7 +83702,7 @@ Are you sure you want to enable it?]])
 								pcall(ui.Notify, "KIT_CET", "Có bản mới trên GitHub, chạy lại script để cập nhật")
 								if state.kitcetDcSend then task.spawn(pcall, state.kitcetDcSend, "🆕 Có bản KitsuHub mới trên GitHub" .. (cfg.kcupdate.auto and ", sẽ tự cập nhật lúc rảnh" or ", chạy lại script để cập nhật")) end
 								-- bản lưu cũ hết hạn ngay để lần nhảy server sau tải bản mới
-								pcall(function() if delfile and isfile and isfile("kitcet_cache.lua.t") then delfile("kitcet_cache.lua.t") end end)
+								pcall(function() if delfile and isfile and isfile("kitsuhub_cache.lua.t") then delfile("kitsuhub_cache.lua.t") end end)
 								if cfg.kcupdate.auto then task.spawn(applyUpdate, sha) end
 							end
 						end
@@ -83723,7 +83723,7 @@ Are you sure you want to enable it?]])
 					local function roomName()
 						return (string.gsub(tostring(cfg.vicscout.room or ""), "[^%w_%-]", ""))
 					end
-					local SCRIPT_URL = "https://raw.githubusercontent.com/baokhangle007/KIT_CET/main/atlas_kitcet.lua"
+					local SCRIPT_URL = "https://raw.githubusercontent.com/baokhangle007/aaaaa/main/KitsuHub.lua"
 					local scout = { label = nil, dropdown = nil, reported = {}, joining = false }
 					local names = { Off = "Tắt", Scout = "Scout (alt đi dò)", Main = "Main (vào đánh)" }
 					local back = {}
@@ -84056,7 +84056,7 @@ Are you sure you want to enable it?]])
 					local ss = cfg.sproutscout
 					if ss.role == nil then ss.role = "Off" end
 					if type(ss.types) ~= "table" then ss.types = { Rare = true, Moon = true, Gummy = true, ["Epic+"] = true } end
-					local SCRIPT_URL = "https://raw.githubusercontent.com/baokhangle007/KIT_CET/main/atlas_kitcet.lua"
+					local SCRIPT_URL = "https://raw.githubusercontent.com/baokhangle007/aaaaa/main/KitsuHub.lua"
 					if type(ss.room) ~= "string" then ss.room = "" end
 					if tonumber(ss.altwait) == nil then ss.altwait = 600 end
 					if tonumber(ss.delay) == nil then ss.delay = 0 end
