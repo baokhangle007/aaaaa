@@ -1,5 +1,5 @@
 _G.KitcetVersion = "1.1.0" -- KIT_CET: số phiên bản, chỉ đổi khi người dùng bảo
-_G.KitcetBuild = "k2" -- KIT_CET: số bản dựng nội bộ (tăng mỗi lần đẩy, dùng để làm mới bản lưu tạm)
+_G.KitcetBuild = "b82" -- KIT_CET: số bản dựng nội bộ (tăng mỗi lần đẩy, dùng để làm mới bản lưu tạm)
 -- KIT_CET: giao diện mới bo tròn (chỉ tắt khi bấm nút "Dùng giao diện cũ" -> file kitcet_classic_v2.txt)
 _G.KitcetModernUI = true
 -- KIT_CET: đã bỏ chế độ giao diện cũ, luôn dùng giao diện mới
@@ -12,13 +12,13 @@ _G.KitcetXmasYear = function()
 end
 
 -- KIT_CET: đoạn code chạy lại script sau khi nhảy server.
--- Dùng bản lưu trong máy (kitsuhub_cache.lua, làm mới sau 30 phút) để khỏi tải 3 MB từ GitHub mỗi lần nhảy
+-- Dùng bản lưu trong máy (kitcet_cache.lua, làm mới sau 30 phút) để khỏi tải 3 MB từ GitHub mỗi lần nhảy
 -- (nhiều acc tải liên tục sẽ bị GitHub chặn 429 -> loadstring trả nil -> "attempt to call a nil value").
 -- Tải hỏng thì thử lại 5 lần, vẫn hỏng thì báo lỗi rõ ràng thay vì lỗi nil.
 _G.KitcetReloadCode = function(url)
-	return 'if _G.KitcetQueuedRun or _G.loading or _G.atlas then return end _G.KitcetQueuedRun=true local U="' .. url .. '" local C="kitsuhub_cache.lua" local s,f '
+	return 'if _G.KitcetQueuedRun or _G.loading or _G.atlas then return end _G.KitcetQueuedRun=true local U="' .. url .. '" local C="kitcet_cache.lua" local s,f '
 		.. 'pcall(function() if isfile and isfile(C) and isfile(C..".t") and os.time()-(tonumber(readfile(C..".t")) or 0)<1800 then s=readfile(C) end end) '
-		.. 'if s then pcall(function() local v=game:HttpGet("https://raw.githubusercontent.com/baokhangle007/aaaaa/main/version_kitsu.txt") v=type(v)=="string" and v:match("k%d+") if v and not s:sub(1,300):find(\'"\'..v..\'"\',1,true) then s=nil end end) end '
+		.. 'if s then pcall(function() local v=game:HttpGet("https://raw.githubusercontent.com/baokhangle007/KIT_CET/main/version.txt") v=type(v)=="string" and v:match("b%d+") if v and not s:sub(1,300):find(\'"\'..v..\'"\',1,true) then s=nil end end) end '
 		.. 'if s then f=loadstring(s) end '
 		.. 'if not f then for i=1,5 do local ok,r=pcall(game.HttpGet,game,U) '
 		.. 'if ok and type(r)=="string" then f=loadstring(r) if f then pcall(writefile,C,r) pcall(writefile,C..".t",tostring(os.time())) break end end '
@@ -31,7 +31,7 @@ _G.KitcetQueueSelf = function()
 	local cfgTable = _G.KitcetCfgRef
 	if cfgTable and cfgTable.kchop and cfgTable.kchop.autoreload == false then return end
 	local q = queue_on_teleport or (syn and syn.queue_on_teleport) or (fluxus and fluxus.queue_on_teleport)
-	if q then pcall(q, _G.KitcetReloadCode("https://raw.githubusercontent.com/baokhangle007/aaaaa/main/KitsuHub.lua")) end
+	if q then pcall(q, _G.KitcetReloadCode("https://raw.githubusercontent.com/baokhangle007/KIT_CET/main/atlas_kitcet.lua")) end
 end
 
 -- KIT_CET: acc Scout chỉ đi dò, không cần đồ hoạ -> tự bật Super Anti Lag (tắt được bằng cfg.kchop.scoutsuper = false)
@@ -3247,7 +3247,7 @@ do
 	local vector22 = Vector2.new(450, 280)
 	local vector23 = Vector2.new(450, 280)
 	local vector24 = Vector2.new(450, 280)
-	local color_ = Color3.fromRGB(21, 22, 23)
+	local color_ = Color3.fromRGB(13, 17, 32)
 	local color_2 = Color3.fromRGB(30, 30, 30)
 	local color_3 = Color3.fromRGB(42, 42, 42)
 	local color_4 = Color3.fromRGB(52, 53, 56)
@@ -3374,7 +3374,7 @@ do
 						local absX = O.X.Scale * screenSize.X + newOffsetX
 						local absY = O.Y.Scale * screenSize.Y + newOffsetY
 						newOffsetX = math.clamp(absX, 0, math.max(0, screenSize.X - P.AbsoluteSize.X)) - O.X.Scale * screenSize.X
-						newOffsetY = math.clamp(absY, 0, math.max(0, screenSize.Y - 25)) - O.Y.Scale * screenSize.Y
+						newOffsetY = math.clamp(absY, 0, math.max(0, screenSize.Y - (P == ImageLabel and uiParts.headerHeight or 25))) - O.Y.Scale * screenSize.Y
 					end
 					P.Position = UDim2.new(O.X.Scale, newOffsetX, O.Y.Scale, newOffsetY)
 				end
@@ -3416,6 +3416,17 @@ end))
 	end
 
 	isDesktop = _G.desktop or isDesktop
+	uiParts.headerHeight = isDesktop and 42 or 34
+	uiParts.gradient = function(parent, a, b, c, angle)
+		local gradient = Instance.new("UIGradient")
+		gradient.Name = "KitsuTint"
+		gradient.Rotation = angle or 0
+		gradient.Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0,a), ColorSequenceKeypoint.new(0.55,b), ColorSequenceKeypoint.new(1,c)
+		})
+		gradient.Parent = parent
+		return gradient
+	end
 	local Frame = Instance.new("Frame")
 	Frame.Name = "Bar"
 	Frame.BackgroundColor3 = uicolor
@@ -3451,13 +3462,20 @@ end))
 	Frame2.Size = UDim2.new(1, 0, 0, 4)
 	Frame2.Parent = Frame
 	if _G.KitcetModernUI then
-		Frame.BackgroundColor3 = Color3.fromRGB(36, 44, 66)
+		Frame.Size = UDim2.new(1,0,0,uiParts.headerHeight)
+		Frame.BackgroundColor3 = Color3.fromRGB(51,55,84)
 		TextLabel.Font = Enum.Font.GothamBold
-		local shade = Instance.new("UIGradient")
-		shade.Color = ColorSequence.new(Color3.new(1,1,1),Color3.fromRGB(137,150,182))
-		shade.Parent = Frame
-		Frame2.Position = UDim2.new(0, 0, 1, -2)
-		Frame2.Size = UDim2.new(1, 0, 0, 2)
+		TextLabel.TextSize = isDesktop and 18 or 16
+		TextLabel.Size = UDim2.new(0,92,1,-1)
+		ImageButton.Position = UDim2.new(1,-33,0.5,-12)
+		ImageButton.Size = UDim2.fromOffset(24,24)
+		uiParts.gradient(Frame,Color3.fromRGB(232,214,255),Color3.fromRGB(116,127,166),Color3.fromRGB(106,169,172))
+		Frame2.Position = UDim2.new(0,0,1,-1)
+		Frame2.Size = UDim2.new(1,0,0,1)
+		Frame2.BackgroundTransparency = 0.28
+		Frame2.BackgroundColor3 = Color3.new(1,1,1)
+		Frame2:SetAttribute("AtlasPreserveBeeColors",true)
+		uiParts.gradient(Frame2,Color3.fromRGB(184,157,255),Color3.fromRGB(102,152,246),Color3.fromRGB(102,238,207))
 	end
 	local TextButton = Instance.new("TextButton")
 	TextButton.AutoButtonColor = false
@@ -3527,7 +3545,9 @@ end))
 	ImageLabel3.Parent = TextButton2
 	if _G.KitcetModernUI then -- KIT_CET: tiêu đề mục trong suốt, chữ to rõ
 		TextButton2.BackgroundTransparency = 0 -- KIT_CET: tiêu đề mục là một ô bo tròn bấm được
-		TextButton2.BackgroundColor3 = Color3.fromRGB(28, 36, 54)
+		TextButton2.BackgroundColor3 = Color3.fromRGB(45,51,77)
+		uiParts.gradient(TextButton2,Color3.new(1,1,1),Color3.fromRGB(239,242,255),Color3.fromRGB(221,233,249))
+		TextButton2.TextTruncate = Enum.TextTruncate.AtEnd
 		TextButton2.TextSize = 14
 		TextButton2.TextColor3 = Color3.fromRGB(226, 232, 242)
 		local headerPad = Instance.new("UIPadding")
@@ -3568,20 +3588,26 @@ end))
 		if not _G.KitcetModernUI or not obj or obj:FindFirstChild("KcHover") then return end
 		local stroke = Instance.new("UIStroke")
 		stroke.Name = "KcHover"
-		stroke.Color = Color3.fromRGB(70, 92, 140)
+		stroke.Color = Color3.fromRGB(158, 180, 245)
 		stroke.Thickness = 1
 		stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-		stroke.Enabled = false
+		stroke.Transparency = 0.86
 		stroke.Parent = obj
-		obj.MouseEnter:Connect(function() stroke.Enabled = true end)
-		obj.MouseLeave:Connect(function() stroke.Enabled = false end)
+		local current
+		local function fade(alpha)
+			if current then current:Cancel() end
+			current = TweenService:Create(stroke,TweenInfo.new(0.14,Enum.EasingStyle.Quad),{Transparency=alpha})
+			current:Play()
+		end
+		obj.MouseEnter:Connect(function() fade(0.24) end)
+		obj.MouseLeave:Connect(function() fade(0.86) end)
 	end
 	uiParts.kcTile = function(frame, height)
 		if not _G.KitcetModernUI or not frame then return end
 		uiParts.kcHover(frame)
 		frame.Size = UDim2.new(1, -10, 0, height)
 		frame.BackgroundTransparency = 0
-		frame.BackgroundColor3 = Color3.fromRGB(22, 29, 44)
+		frame.BackgroundColor3 = Color3.fromRGB(29, 35, 53)
 		local corner = frame:FindFirstChildOfClass("UICorner") or Instance.new("UICorner")
 		corner.CornerRadius = UDim.new(0, 10)
 		corner.Parent = frame
@@ -3641,7 +3667,7 @@ end))
 	local TextLabel2 = Instance.new("TextLabel")
 	TextLabel2.Name = "Label"
 	TextLabel2.BackgroundTransparency = 1
-	TextLabel2.Font = Enum.Font.GothamSemibold
+	TextLabel2.Font = Enum.Font.GothamMedium
 	TextLabel2.TextColor3 = Color3.new(1, 1, 1)
 	TextLabel2.TextSize = 13
 	TextLabel2.TextXAlignment = Enum.TextXAlignment.Left
@@ -3675,7 +3701,7 @@ end))
 		TextLabel3.BackgroundTransparency = 1
 		TextLabel3.Position = UDim2.new(1.2, 0, 0, 0)
 		TextLabel3.Size = UDim2.new(0, 20, 0, 20)
-		TextLabel3.Font = Enum.Font.GothamSemibold
+		TextLabel3.Font = Enum.Font.GothamMedium
 		TextLabel3.TextColor3 = Color3.new(0.784314, 0.784314, 0.784314)
 		TextLabel3.TextSize = 13
 		TextLabel3.TextXAlignment = Enum.TextXAlignment.Left
@@ -3718,7 +3744,11 @@ end))
 		local on = btn.Text ~= ""
 		local accent = _G.uicolor or Color3.fromRGB(240, 138, 36)
 		local h, sat, v = accent:ToHSV()
-		pill.BackgroundColor3 = on and Color3.fromHSV(h, sat, math.max(v, 0.85)) or Color3.fromRGB(58, 61, 69)
+		local standard = cfg and cfg.rbc and cfg.rbc.kitcettheme ~= false and not cfg.rbc.rainbowui and (tonumber(cfg.rbc.kchue) or 222)==222 and (tonumber(cfg.rbc.kcsat) or 65)==65
+		local tint = standard and Color3.fromRGB(109,231,200) or Color3.fromHSV(h,sat,math.max(v,0.85))
+		pill.BackgroundColor3 = on and tint or Color3.fromRGB(68,77,101)
+		local light = tint.R*0.213+tint.G*0.715+tint.B*0.072
+		knob.BackgroundColor3 = on and (light > 0.58 and Color3.fromRGB(17,32,45) or Color3.new(1,1,1)) or Color3.fromRGB(202,210,231)
 		knob.Position = on and UDim2.new(1, -16, 0.5, -7) or UDim2.new(0, 2, 0.5, -7)
 	end
 
@@ -4325,35 +4355,44 @@ end))
 		if uiParts.kcChevron then pcall(uiParts.kcChevron, clone:FindFirstChild("Indicator")) end
 		if _G.KitcetModernUI then
 			pcall(function()
-				clone.Title.Position = UDim2.new(0, 32, 0, 0)
-				local logo = Instance.new("ImageLabel")
+				clone.Title.Position = UDim2.fromOffset(44,0)
+				-- Biểu tượng mèo được tạo tại chỗ, không cần tải ảnh.
+				local logo = Instance.new("Frame")
 				logo.Name = "KcLogo"
-				logo.BackgroundColor3 = Color3.fromRGB(201, 180, 154)
-				logo.BorderSizePixel = 0
-				logo.ScaleType = Enum.ScaleType.Crop
-				logo.Size = UDim2.new(0, 19, 0, 19)
-				logo.Position = UDim2.new(0, 8, 0.5, -9.5)
-				logo:SetAttribute("AtlasPreserveBeeColors", true)
+				logo.BackgroundTransparency = 1
+				logo.Size = UDim2.fromOffset(26,26)
+				logo.Position = UDim2.new(0,11,0.5,-13)
 				logo.Parent = clone
-				local logoCorner = Instance.new("UICorner")
-				logoCorner.CornerRadius = UDim.new(0, 5)
-				logoCorner.Parent = logo
-				task.spawn(function()
-					pcall(function()
-						if not (getcustomasset and isfile and writefile) then return end
-						local fn = "kitcet_home_default2.png"
-						if not isfile(fn) then
-							local data = game:HttpGet("https://raw.githubusercontent.com/baokhangle007/KIT_CET/main/kitcet_home.png")
-							if type(data) == "string" and string.sub(data, 2, 4) == "PNG" then writefile(fn, data) end
-						end
-						if isfile(fn) then logo.Image = getcustomasset(fn) end
-					end)
-				end)
+				local function shape(x,y,w,h,r,rotation,ink)
+					local part = Instance.new("Frame")
+					part.Name = "KitsuDetail"
+					part:SetAttribute("AtlasPreserveBeeColors",true)
+					part.Position = UDim2.fromOffset(x,y)
+					part.Size = UDim2.fromOffset(w,h)
+					part.BackgroundColor3 = ink
+					part.BorderSizePixel = 0
+					part.Rotation = rotation
+					local curve = Instance.new("UICorner")
+					curve.CornerRadius = UDim.new(0,r)
+					curve.Parent = part
+					part.Parent = logo
+					return part
+				end
+				local lilac = Color3.fromRGB(201,180,255)
+				local mint = Color3.fromRGB(129,247,213)
+				local ink = Color3.fromRGB(24,25,52)
+				shape(2,3,9,11,2,-15,lilac)
+				shape(15,3,9,11,2,15,mint)
+				local face = shape(1,7,24,16,8,0,Color3.new(1,1,1))
+				uiParts.gradient(face,lilac,Color3.fromRGB(171,201,255),mint)
+				shape(7,12,2,5,1,0,ink)
+				shape(17,12,2,5,1,0,ink)
+				shape(12,16,2,2,1,45,ink)
 				local pill = Instance.new("TextLabel")
 				pill.Name = "KcStatus"
 				pill.AutomaticSize = Enum.AutomaticSize.X
-				pill.Size = UDim2.new(0, 0, 0, 16)
-				pill.Position = UDim2.new(0, 110, 0.5, -8)
+				pill.Size = UDim2.fromOffset(0,22)
+				pill.Position = UDim2.new(0,138,0.5,-11)
 				pill.BackgroundColor3 = Color3.fromRGB(40, 46, 60)
 				pill.BorderSizePixel = 0
 				pill.Font = Enum.Font.GothamMedium
@@ -4382,11 +4421,11 @@ end))
 				if not windowExpanded then ImageLabel:SetAttribute("ExpandedHeight",vector22.Y) end
 				clone.Frame.Visible = windowExpanded
 				ImageLabel.ClipsDescendants = true
-				ImageLabel.Size = windowExpanded and UDim2.new(0, vector22.X, 0, vector22.Y) or UDim2.new(0, vector22.X, 0, 25)
+				ImageLabel.Size = windowExpanded and UDim2.new(0, vector22.X, 0, vector22.Y) or UDim2.new(0, vector22.X, 0, uiParts.headerHeight)
 				indicator.Rotation = windowExpanded and 90 or 180
 				-- KIT_CET: thu nhỏ thì ẩn hẳn nội dung (khung tab có chiều cao âm sẽ lộ ra dưới thanh tiêu đề)
 				for _, child in ipairs(ImageLabel:GetChildren()) do
-					if child.Name == "Tab" or child.Name == "TabButtons" or child.Name == "KitcetBg" or child.Name == "KcFooter" then
+					if child.Name == "Tab" or child.Name == "TabButtons" or child.Name == "KitcetBg" or child.Name == "KcFooter" or child.Name == "Resize" then
 						child.Visible = windowExpanded
 					end
 				end
@@ -4455,7 +4494,7 @@ end))
 	UIListLayout3.Padding = UDim.new(0, 4)
 	UIListLayout3.Parent = ScrollingFrame
 	if _G.KitcetModernUI then -- KIT_CET: hàng tab ngang dưới thanh tiêu đề
-		Frame8.Position = UDim2.new(0, 8, 0, 31)
+		Frame8.Position = UDim2.fromOffset(8,uiParts.headerHeight+6)
 		Frame8.Size = UDim2.new(1, -16, 0, 30)
 		ScrollingFrame.Position = UDim2.new(0, 0, 0, 0)
 		ScrollingFrame.Size = UDim2.new(1, 0, 1, 0)
@@ -4470,12 +4509,30 @@ end))
 	end
 
 	if isDesktop then
-		Frame8.BackgroundTransparency = _G.KitcetModernUI and 1 or 0
-		ImageLabel.Size = UDim2.new(0, 750, 0, 400)
-		vector2 = Vector2.new(750, 400)
-		vector22 = Vector2.new(750, 400)
+		-- Giữ bề rộng của hai cột khi dành thêm chỗ cho danh sách tab.
+		vector2 = Vector2.new(940,510)
+		vector22 = vector2
+		ImageLabel.Size = UDim2.fromOffset(vector22.X,vector22.Y)
+		Frame8.Position = UDim2.fromOffset(8,uiParts.headerHeight+10)
+		Frame8.Size = UDim2.new(0,184,1,-uiParts.headerHeight-42)
+		Frame8.BackgroundColor3 = Color3.fromRGB(28,34,50)
+		Frame8.BackgroundTransparency = 0.04
+		uiParts.gradient(Frame8,Color3.fromRGB(252,240,255),Color3.fromRGB(202,221,240),Color3.fromRGB(188,219,229),90)
+		UIListLayout3.FillDirection = Enum.FillDirection.Vertical
+		UIListLayout3.VerticalAlignment = Enum.VerticalAlignment.Top
+		UIListLayout3.Padding = UDim.new(0,4)
+		ScrollingFrame.AutomaticCanvasSize = Enum.AutomaticSize.Y
+		ScrollingFrame.ScrollingDirection = Enum.ScrollingDirection.Y
+		UIPadding2.PaddingRight = UDim.new(0,0)
+		UIPadding2.PaddingBottom = UDim.new(0,4)
+		uiParts.tabbutton.AutomaticSize = Enum.AutomaticSize.None
+		uiParts.tabbutton.Size = UDim2.new(1,-5,0,34)
+		uiParts.tabbutton.TextTruncate = Enum.TextTruncate.AtEnd
+		uiParts.tabbutton.TabIcon.Size = UDim2.fromOffset(16,16)
+		uiParts.tabbutton.TabIcon.Position = UDim2.new(0,9,0.5,-8)
+		UICorner2.CornerRadius = UDim.new(0,8)
 		local UICorner6 = Instance.new("UICorner")
-		UICorner6.CornerRadius = UDim.new(0, 5)
+		UICorner6.CornerRadius = UDim.new(0, 12)
 		UICorner6.Parent = Frame8
 	end
 
@@ -4536,10 +4593,18 @@ end))
 		Frame10.Size = UDim2.new(0, 130, 0, 28)
 		Frame10.Position = UDim2.fromOffset(0,1)
 		Frame10.BackgroundTransparency = 0.90
-		ScrollingFrame.Position = UDim2.fromOffset(140,0)
-		ScrollingFrame.Size = UDim2.new(1,-140,1,0)
+		ScrollingFrame.Position = UDim2.fromOffset(168,0)
+		ScrollingFrame.Size = UDim2.new(1,-202,1,0)
 		ScrollingFrame.ScrollBarThickness = 2
 		ScrollingFrame.ScrollBarImageTransparency = 0.48
+		if isDesktop then
+			Frame10.Position = UDim2.fromOffset(8,8)
+			Frame10.Size = UDim2.new(1,-16,0,32)
+			ScrollingFrame.Position = UDim2.fromOffset(8,48)
+			ScrollingFrame.Size = UDim2.new(1,-16,1,-94)
+			ScrollingFrame.ScrollBarThickness = 3
+			ScrollingFrame.VerticalScrollBarInset = Enum.ScrollBarInset.None
+		end
 		TextBox.ClearTextOnFocus = false
 		TextBox.TextSize = 13
 		TextBox.Position = UDim2.new(0, 22, 0, 0)
@@ -4591,6 +4656,86 @@ end))
 		TextBox.Focused:Connect(function() focus.Transparency = 0.1 end)
 		TextBox.FocusLost:Connect(function() focus.Transparency = 0.72 end)
 
+		-- Điều hướng theo thứ tự hiển thị, bỏ qua các tab đã ẩn.
+		local actions = {}
+		uiParts.tabActions = actions
+		local function chooseTab(buttons, current, direction)
+			local first,last,before,after
+			for _,button in ipairs(buttons) do
+				if actions[button] and button.Visible and not hiddenTabs[button] then
+					local order = button.LayoutOrder
+					if not first or order < first.LayoutOrder then first = button end
+					if not last or order > last.LayoutOrder then last = button end
+					if current and order < current.LayoutOrder and (not before or order > before.LayoutOrder) then before = button end
+					if current and order > current.LayoutOrder and (not after or order < after.LayoutOrder) then after = button end
+				end
+			end
+			if direction == 0 then return first end
+			if direction < 0 then return before or last end
+			return after or first
+		end
+		local function navigate(direction)
+			local button = chooseTab(ScrollingFrame:GetChildren(),activeTabButton,direction)
+			if button then actions[button](false) end
+		end
+		local caption = Instance.new("TextLabel")
+		caption.Name = "CurrentSection"
+		caption.BackgroundTransparency = 1
+		caption.Font = Enum.Font.GothamMedium
+		caption.TextColor3 = Color3.fromRGB(220,230,250)
+		caption.TextSize = 13
+		caption.TextTruncate = Enum.TextTruncate.AtEnd
+		caption.TextXAlignment = Enum.TextXAlignment.Right
+		caption.Position = UDim2.fromOffset(251,0)
+		caption.Size = UDim2.new(1,-295,1,-1)
+		caption.Text = ""
+		caption.Parent = ImageLabel.Bar
+		uiParts.updateCaption = function()
+			caption.Text = activeTabButton and (activeTabButton.Text:gsub("^%s+","")) or ""
+		end
+		local function arrow(direction, x)
+			local btn = Instance.new("TextButton")
+			btn.Name = direction < 0 and "PreviousTab" or "NextTab"
+			btn.Text = direction < 0 and "‹" or "›"
+			btn.Font = Enum.Font.GothamMedium
+			btn.TextSize = 24
+			btn.TextColor3 = Color3.fromRGB(231,239,255)
+			btn.BackgroundColor3 = Color3.fromRGB(45,55,77)
+			btn.BorderSizePixel = 0
+			btn.Position = x
+			btn.Size = UDim2.fromOffset(30,30)
+			if isDesktop then
+				btn.Position = UDim2.new(0,direction < 0 and 8 or 104,1,-38)
+				btn.Size = UDim2.fromOffset(72,30)
+			end
+			local corner = Instance.new("UICorner")
+			corner.CornerRadius = UDim.new(0,9)
+			corner.Parent = btn
+			btn.Activated:Connect(function() navigate(direction) end)
+			btn.Parent = Frame8
+		end
+		arrow(-1,UDim2.fromOffset(134,0))
+		arrow(1,UDim2.new(1,-30,0,0))
+		local function scrollTarget(pos,limit,start,length,space)
+			if start >= 0 and start+length <= space then return pos end
+			return math.clamp(pos+start+(length-space)/2,0,math.max(0,limit-space))
+		end
+		uiParts.revealTab = function()
+			uiParts.updateCaption()
+			task.defer(function()
+				local button = activeTabButton
+				if not button or not button.Visible or button.Parent ~= ScrollingFrame or not ScrollingFrame.Parent then return end
+				local view = ScrollingFrame.AbsoluteWindowSize
+				local canvas = ScrollingFrame.AbsoluteCanvasSize
+				local delta = button.AbsolutePosition - ScrollingFrame.AbsolutePosition
+				local pos = ScrollingFrame.CanvasPosition
+				if isDesktop then
+					ScrollingFrame.CanvasPosition = Vector2.new(0,scrollTarget(pos.Y,canvas.Y,delta.Y,button.AbsoluteSize.Y,view.Y))
+				else
+					ScrollingFrame.CanvasPosition = Vector2.new(scrollTarget(pos.X,canvas.X,delta.X,button.AbsoluteSize.X,view.X),0)
+				end
+			end)
+		end
 		local accents = {}
 		for base, letters in pairs({
 			a="àáạảãâầấậẩẫăằắặẳẵÀÁẠẢÃÂẦẤẬẨẪĂẰẮẶẲẴ", d="đĐ",
@@ -4635,13 +4780,22 @@ end))
 			revision += 1
 			local current = revision
 			task.delay(TextBox.Text == "" and 0 or 0.09,function()
-				if current == revision and Frame10.Parent then filter() end
+				if current == revision and Frame10.Parent then
+					filter()
+					if fold(TextBox.Text) == "" then uiParts.revealTab() end
+				end
 			end)
 		end
 		TextBox:GetPropertyChangedSignal("Text"):Connect(refresh)
 		table.insert(i18nRefreshers,function()
 			table.clear(cache)
 			if TextBox.Text ~= "" then refresh() end
+		end)
+		TextBox.FocusLost:Connect(function(enterPressed)
+			if not enterPressed or fold(TextBox.Text) == "" then return end
+			revision += 1
+			filter()
+			navigate(0)
 		end)
 		uiParts.refreshSearch = refresh
 	end
@@ -4652,6 +4806,7 @@ end))
 		tabRawNames[clone] = tabName
 		table.insert(i18nRefreshers, function()
 			clone.Text = "        " .. ui.Tr(tabName)
+			if activeTabButton == clone then uiParts.updateCaption() end
 		end)
 		local tabParent = ScrollingFrame
 		tabOrder += 1
@@ -4659,6 +4814,16 @@ end))
 		clone.Parent = tabParent
 		clone.TabIcon.Image = image
 		if _G.KitcetModernUI then
+			local mark = Instance.new("Frame")
+			mark.Name = "SelectedMark"
+			mark.BorderSizePixel = 0
+			mark:SetAttribute("AtlasPreserveBeeColors",true)
+			mark.Size = isDesktop and UDim2.fromOffset(3,18) or UDim2.fromOffset(18,2)
+			mark.Position = isDesktop and UDim2.new(0,2,0.5,-9) or UDim2.new(0.5,-3,1,-3)
+			mark.Parent = clone
+			Instance.new("UICorner",mark).CornerRadius = UDim.new(1,0)
+			local wash = uiParts.gradient(clone,Color3.new(1,1,1),Color3.fromRGB(234,245,255),Color3.fromRGB(212,238,255))
+			clone:SetAttribute("KitsuTab",true)
 			local function tabContrast()
 				local c = clone.BackgroundColor3
 				local bright = 0.2126*c.R + 0.7152*c.G + 0.0722*c.B
@@ -4667,6 +4832,9 @@ end))
 					or (selected and Color3.new(1,1,1) or Color3.fromRGB(216,225,243))
 				clone.TextColor3 = ink
 				clone.TabIcon.ImageColor3 = ink
+				mark.BackgroundColor3 = ink
+				mark.Visible = selected
+				wash.Enabled = selected
 			end
 			clone:GetPropertyChangedSignal("BackgroundTransparency"):Connect(tabContrast)
 			clone:GetPropertyChangedSignal("BackgroundColor3"):Connect(tabContrast)
@@ -4685,8 +4853,8 @@ end))
 		ScrollingFrame2.Position = UDim2.new(0, 95, 0, 30)
 		ScrollingFrame2.Size = UDim2.new(1, -95, 1, -30)
 		if _G.KitcetModernUI then
-			ScrollingFrame2.Position = UDim2.new(0, 8, 0, 66)
-			ScrollingFrame2.Size = UDim2.new(1, -16, 1, -96)
+			ScrollingFrame2.Position = isDesktop and UDim2.fromOffset(202,uiParts.headerHeight+10) or UDim2.fromOffset(8,uiParts.headerHeight+41)
+			ScrollingFrame2.Size = isDesktop and UDim2.new(1,-212,1,-uiParts.headerHeight-42) or UDim2.new(1,-16,1,-uiParts.headerHeight-71)
 		end
 		uiParts[tabName] = ScrollingFrame2
 		local UIPadding3 = Instance.new("UIPadding")
@@ -4728,6 +4896,7 @@ end))
 					activeTabFrame2.Parent = nil
 				end
 				activeTabButton = nil
+				uiParts.updateCaption()
 				activeTabFrame = nil
 				activeTabFrame2 = nil
 			end
@@ -4747,8 +4916,8 @@ end))
 			ScrollingFrame3.Position = UDim2.new(0.5, 47.5, 0, 30)
 			ScrollingFrame2.Size = UDim2.new(0.5, -47.5, 1, -30)
 			if _G.KitcetModernUI then
-				ScrollingFrame3.Position = UDim2.new(0.5, 4, 0, 66)
-				ScrollingFrame2.Size = UDim2.new(0.5, -12, 1, -96)
+				ScrollingFrame3.Position = UDim2.new(0.5,101,0,uiParts.headerHeight+10)
+				ScrollingFrame2.Size = UDim2.new(0.5,-111,1,-uiParts.headerHeight-42)
 			end
 			ScrollingFrame3.Size = ScrollingFrame2.Size
 			local UIPadding4 = Instance.new("UIPadding")
@@ -4771,9 +4940,11 @@ end))
 			end
 		end)
 
-		clone.MouseButton1Click:Connect(function()
-			if not tabVisible then
-				return
+		local function selectTab(repeatClick)
+			if not tabVisible or not clone.Visible or clone.Parent ~= tabParent then return end
+			if repeatClick and activeTabButton == clone then
+				ScrollingFrame2.CanvasPosition = Vector2.new(0,0)
+				if ScrollingFrame3 then ScrollingFrame3.CanvasPosition = Vector2.new(0,0) end
 			end
 			if activeTabButton ~= clone then
 				if activeTabFrame then
@@ -4800,13 +4971,17 @@ end))
 					ScrollingFrame3.Parent = ImageLabel
 				end
 			end
-		end)
+			uiParts.revealTab()
+		end
+		uiParts.tabActions[clone] = selectTab
+		clone.Activated:Connect(function() selectTab(true) end)
 
 		if v71 then
 			TweenService:Create(clone, TweenInfo.new(0.15, Enum.EasingStyle.Linear, Enum.EasingDirection.In), { BackgroundTransparency = _G.KitcetModernUI and 0.05 or 0.85 }):Play()
 			ScrollingFrame2.Parent = ImageLabel
 			activeTabButton = clone
 			activeTabFrame = ScrollingFrame2
+			uiParts.revealTab()
 		end
 
 		tabApi.AddFolder = function(folderName, useRightColumn)
@@ -4828,7 +5003,7 @@ end))
 					icon.Name = "KcIcon"
 					icon.BackgroundTransparency = 1
 					icon.Image = image or ""
-					icon.ImageColor3 = Color3.fromRGB(120, 160, 255)
+					icon.ImageColor3 = Color3.fromRGB(177, 201, 255)
 					icon.Size = UDim2.new(0, 14, 0, 14)
 					icon.Position = UDim2.new(0, -18, 0.5, -7)
 					icon.Parent = textButton
@@ -4837,7 +5012,7 @@ end))
 					count.BackgroundTransparency = 1
 					count.Font = Enum.Font.Gotham
 					count.TextSize = 11
-					count.TextColor3 = Color3.fromRGB(138, 149, 171)
+					count.TextColor3 = Color3.fromRGB(185, 202, 229)
 					count.TextXAlignment = Enum.TextXAlignment.Right
 					count.Size = UDim2.new(0, 60, 1, 0)
 					count.Position = UDim2.new(1, -96, 0, 0)
@@ -4854,8 +5029,15 @@ end))
 								if child:IsA("GuiObject") and child.Visible and child.Name ~= "Label" then n += 1 end
 							end
 							count.Text = n > 0 and (n .. " mục") or ""
+							count.Visible = textButton.TextBounds.X + 135 < textButton.AbsoluteSize.X
 						end)
 					end
+					textButton:GetPropertyChangedSignal("TextBounds"):Connect(function()
+						count.Visible = textButton.TextBounds.X + 135 < textButton.AbsoluteSize.X
+					end)
+					textButton:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+						count.Visible = textButton.TextBounds.X + 135 < textButton.AbsoluteSize.X
+					end)
 					box.ChildAdded:Connect(recount)
 					box.ChildRemoved:Connect(recount)
 					recount()
@@ -4966,7 +5148,9 @@ end))
 				if switch:FindFirstChild("KcPill") then
 					switch:GetPropertyChangedSignal("Text"):Connect(function() uiParts.kcSwitchStyle(switch) end)
 					task.defer(uiParts.kcSwitchStyle, switch)
-					uiParts.kcTile(clone5, 30)
+					uiParts.kcTile(clone5, isDesktop and 34 or 36)
+					title2.TextSize = 13
+					title2.TextColor3 = Color3.fromRGB(221,228,246)
 					title2.Position = UDim2.new(0, 12, 0, 0)
 					title2.Size = UDim2.new(1, -74, 1, 0)
 					switch.KcPill.Position = UDim2.new(1, -46, 0.5, -9)
@@ -5729,6 +5913,16 @@ end))
 					indicator.Position = UDim2.new(0, 12, 1, -12)
 					indicator.Size = UDim2.new(0, indicator.Size.X.Offset, 0, 4)
 					indicator.ZIndex = 2
+					local thumb = Instance.new("Frame")
+					thumb.Name = "KitsuThumb"
+					thumb.BackgroundColor3 = Color3.fromRGB(221,226,255)
+					thumb:SetAttribute("AtlasPreserveBeeColors",true)
+					thumb.Size = UDim2.fromOffset(10,10)
+					thumb.Position = UDim2.new(1,-5,0.5,-5)
+					thumb.ZIndex = 3
+					thumb.BorderSizePixel = 0
+					Instance.new("UICorner",thumb).CornerRadius = UDim.new(1,0)
+					thumb.Parent = indicator
 					indicator.BackgroundTransparency = 0
 					if indicator:FindFirstChildOfClass("UICorner") then indicator:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(1, 0) end
 					indicator:GetPropertyChangedSignal("Size"):Connect(function()
@@ -7453,7 +7647,7 @@ end))
 		local TextLabel4 = Instance.new("TextLabel")
 		TextLabel4.Name = "Description"
 		TextLabel4.BackgroundTransparency = 1
-		TextLabel4.Font = Enum.Font.GothamSemibold
+		TextLabel4.Font = Enum.Font.GothamMedium
 		TextLabel4.Text = dispBody
 		TextLabel4.TextColor3 = Color3.new(1, 1, 1)
 		TextLabel4.TextSize = 13
@@ -55671,7 +55865,9 @@ local qolIcons = {
 			if object:IsA("GuiObject") and object.BackgroundTransparency<1 and not (object.GetAttribute and object:GetAttribute("AtlasPreserveBeeColors")) then
 				local original=self.themeOriginal[object] or object.BackgroundColor3; self.themeOriginal[object]=original
 				local _,_,value=original:ToHSV()
-				if kc then
+				if kc and object:GetAttribute("KitsuTab") and (tonumber(cfg.rbc.kchue) or 222)==222 and (tonumber(cfg.rbc.kcsat) or 65)==65 then
+					object.BackgroundColor3=Color3.fromRGB(184,174,255):Lerp(Color3.new(0,0,0),1-brightness)
+				elseif kc then
 					if value>0.35 and value<0.9 then
 						-- màu nhấn (thanh tiêu đề, nút đang bật): vàng cam rực
 						object.BackgroundColor3=Color3.fromHSV(hue,ksat,math.min(1,value*1.7)*brightness)
@@ -80221,7 +80417,7 @@ rbcUpgradeFolder.AddSwitch("Auto Upgrade Thông Minh", nil, "rbc", "smartupgrade
 					else
 						saveConfig()
 						_G.AtlasByBlubRequestedConfig=config2..".json"
-						loadstring(game:HttpGet("https://raw.githubusercontent.com/baokhangle007/aaaaa/main/KitsuHub.lua"))()
+						loadstring(game:HttpGet("https://raw.githubusercontent.com/baokhangle007/KIT_CET/main/atlas_kitcet.lua"))()
 					end
 				end, 86)
 
@@ -80234,7 +80430,7 @@ rbcUpgradeFolder.AddSwitch("Auto Upgrade Thông Minh", nil, "rbc", "smartupgrade
 					ui.Notify("Config", "Đã tắt hết, đang chạy lại script…")
 					_G.AtlasByBlubRequestedConfig = state.config .. ".json"
 					task.wait(0.5)
-					loadstring(game:HttpGet("https://raw.githubusercontent.com/baokhangle007/aaaaa/main/KitsuHub.lua"))()
+					loadstring(game:HttpGet("https://raw.githubusercontent.com/baokhangle007/KIT_CET/main/atlas_kitcet.lua"))()
 				end, 170)
 
 				Settings.AddHorizontalAlignment(10)
@@ -80288,7 +80484,7 @@ rbcUpgradeFolder.AddSwitch("Auto Upgrade Thông Minh", nil, "rbc", "smartupgrade
 						task.delay(1.5, function()
 							saveConfig()
 							_G.AtlasByBlubRequestedConfig = fileName
-							loadstring(game:HttpGet("https://raw.githubusercontent.com/baokhangle007/aaaaa/main/KitsuHub.lua"))()
+							loadstring(game:HttpGet("https://raw.githubusercontent.com/baokhangle007/KIT_CET/main/atlas_kitcet.lua"))()
 						end)
 						if configStore.importedPlaybookOff then
 							ui.Notify("Config", "Đã tắt Auto Playbook trong config vừa nhập (nó tự bật hết mọi thứ).\nMuốn dùng thì bật lại ở tab Progression.")
@@ -80419,7 +80615,7 @@ end
 				local Debug = debug_.AddFolder("Debug")
 				local appearance = (controls.kctheme or debug_).AddFolder("Màu giao diện (nâng cao)", true)
 				local function restyle() state.rbcCombat:ApplyTheme() end
-				appearance.AddSwitch("Theme KitsuHub (Nhật thực)", restyle, "rbc", "kitcettheme", { Tooltip = "Nền xám đen, điểm nhấn vàng cam, chỉ viền khung ngoài. Bật \"Outline Boxes and Tabs\" nếu muốn viền từng ô. Tắt theme để dùng màu tự chỉnh bên dưới." })
+				appearance.AddSwitch("Giao diện KitsuHub", restyle, "rbc", "kitcettheme", { Tooltip = "Nền xanh đêm, điểm nhấn tím nhạt và bạc hà, chỉ viền khung ngoài. Bật \"Outline Boxes and Tabs\" nếu muốn viền từng ô. Tắt theme để dùng màu tự chỉnh bên dưới." })
 				do -- KIT_CET: phóng to/thu nhỏ cả giao diện
 					if tonumber(cfg.rbc.uiscale) == nil then cfg.rbc.uiscale = 100 end
 					local function applyScale()
@@ -80431,7 +80627,7 @@ end
 						if bounds.X < 32 or bounds.Y < 32 then return end
 						local requested = math.clamp((tonumber(cfg.rbc.uiscale) or 100) / 100, 0.6, 1.6)
 						local w,h = win.Size.X.Offset, win.Size.Y.Offset
-						if h <= 25 then h = win:GetAttribute("ExpandedHeight") or 400 end
+						if h <= uiParts.headerHeight then h = win:GetAttribute("ExpandedHeight") or 400 end
 						local scale = math.min(requested,(bounds.X-12)/w,(bounds.Y-12)/h)
 						sc.Scale = scale
 						sc.Parent = win
@@ -80545,7 +80741,7 @@ end
 						pcall(function()
 							if obj:IsA("UICorner") then
 								local parent = obj.Parent
-								if parent and parent.Name == "Switch" and parent:IsA("TextButton") then return end
+								if parent and (parent.Name == "KitsuDetail" or (parent.Name == "Switch" and parent:IsA("TextButton"))) then return end
 								if obj.CornerRadius.Scale == 0 and obj.CornerRadius.Offset <= 6 then
 									obj.CornerRadius = UDim.new(0, (parent and parent.Name == "Window") and 12 or 8)
 								end
@@ -80574,7 +80770,7 @@ end
 								obj:GetPropertyChangedSignal("Text"):Connect(function() toggleColors(obj) end)
 							elseif obj:IsA("UIListLayout") and obj.Parent and obj.Parent.Name == "Box" then
 								if obj.Padding.Offset < 6 then obj.Padding = UDim.new(0, 6) end
-							elseif (obj:IsA("TextLabel") or obj:IsA("TextButton") or obj:IsA("TextBox")) and obj.Font == Enum.Font.GothamBold then
+							elseif (obj:IsA("TextLabel") or obj:IsA("TextButton") or obj:IsA("TextBox")) and obj.Font == Enum.Font.GothamBold and obj.Name ~= "Title" then
 								obj.Font = Enum.Font.GothamMedium
 							end
 						end)
@@ -83393,7 +83589,7 @@ Are you sure you want to enable it?]])
 						dcSend("⏹️ Đã tắt Autofarm và Tự động Tiến trình")
 					end
 
-					local KITCET_URL = "https://raw.githubusercontent.com/baokhangle007/aaaaa/main/KitsuHub.lua"
+					local KITCET_URL = "https://raw.githubusercontent.com/baokhangle007/KIT_CET/main/atlas_kitcet.lua"
 					dcCommands.reload = function()
 						dcSend("♻️ Đang tải lại script từ GitHub…")
 						saveConfig()
@@ -83632,7 +83828,7 @@ Are you sure you want to enable it?]])
 					end, 80)
 
 					-- Báo khi repo GitHub có bản mới hơn bản đang chạy
-					local API = "https://api.github.com/repos/baokhangle007/aaaaa/commits?path=KitsuHub.lua&per_page=1"
+					local API = "https://api.github.com/repos/baokhangle007/KIT_CET/commits?path=atlas_kitcet.lua&per_page=1"
 					local updLabel = folder.AddLabel("Phiên bản: " .. (_G.KitcetVersion or "?") .. " (" .. tostring(_G.KitcetBuild or "?") .. ")")
 					-- Dùng chung kết quả cho mọi acc trên máy, 10 phút mới hỏi GitHub 1 lần
 					-- (GitHub chỉ cho 60 lần/giờ; acc Scout nhảy server liên tục sẽ hết lượt)
@@ -83666,14 +83862,14 @@ Are you sure you want to enable it?]])
 					end
 					local function applyUpdate(sha)
 						-- bỏ bản lưu cũ để lần chạy lại tải bản mới
-						pcall(function() if delfile and isfile and isfile("kitsuhub_cache.lua.t") then delfile("kitsuhub_cache.lua.t") end end)
+						pcall(function() if delfile and isfile and isfile("kitcet_cache.lua.t") then delfile("kitcet_cache.lua.t") end end)
 						local deadline = os.clock() + 1800
 						while busyNow() and os.clock() < deadline do task.wait(20) end
 						if state.kitcetDcSend then pcall(state.kitcetDcSend, "🔄 Đang tự cập nhật KitsuHub (vào lại server)") end
 						saveConfig(true)
 						-- tải đúng bản mới theo mã commit (không bị bộ nhớ đệm 5 phút của GitHub trả bản cũ)
 						local q = queue_on_teleport or (syn and syn.queue_on_teleport) or (fluxus and fluxus.queue_on_teleport)
-						if q then pcall(q, _G.KitcetReloadCode("https://raw.githubusercontent.com/baokhangle007/aaaaa/" .. sha .. "/KitsuHub.lua")) end
+						if q then pcall(q, _G.KitcetReloadCode("https://raw.githubusercontent.com/baokhangle007/KIT_CET/" .. sha .. "/atlas_kitcet.lua")) end
 						task.wait(2)
 						pcall(function() TeleportService:TeleportToPlaceInstance(game.PlaceId, game.JobId, localPlayer) end)
 					end
@@ -83702,7 +83898,7 @@ Are you sure you want to enable it?]])
 								pcall(ui.Notify, "KIT_CET", "Có bản mới trên GitHub, chạy lại script để cập nhật")
 								if state.kitcetDcSend then task.spawn(pcall, state.kitcetDcSend, "🆕 Có bản KitsuHub mới trên GitHub" .. (cfg.kcupdate.auto and ", sẽ tự cập nhật lúc rảnh" or ", chạy lại script để cập nhật")) end
 								-- bản lưu cũ hết hạn ngay để lần nhảy server sau tải bản mới
-								pcall(function() if delfile and isfile and isfile("kitsuhub_cache.lua.t") then delfile("kitsuhub_cache.lua.t") end end)
+								pcall(function() if delfile and isfile and isfile("kitcet_cache.lua.t") then delfile("kitcet_cache.lua.t") end end)
 								if cfg.kcupdate.auto then task.spawn(applyUpdate, sha) end
 							end
 						end
@@ -83723,7 +83919,7 @@ Are you sure you want to enable it?]])
 					local function roomName()
 						return (string.gsub(tostring(cfg.vicscout.room or ""), "[^%w_%-]", ""))
 					end
-					local SCRIPT_URL = "https://raw.githubusercontent.com/baokhangle007/aaaaa/main/KitsuHub.lua"
+					local SCRIPT_URL = "https://raw.githubusercontent.com/baokhangle007/KIT_CET/main/atlas_kitcet.lua"
 					local scout = { label = nil, dropdown = nil, reported = {}, joining = false }
 					local names = { Off = "Tắt", Scout = "Scout (alt đi dò)", Main = "Main (vào đánh)" }
 					local back = {}
@@ -84056,7 +84252,7 @@ Are you sure you want to enable it?]])
 					local ss = cfg.sproutscout
 					if ss.role == nil then ss.role = "Off" end
 					if type(ss.types) ~= "table" then ss.types = { Rare = true, Moon = true, Gummy = true, ["Epic+"] = true } end
-					local SCRIPT_URL = "https://raw.githubusercontent.com/baokhangle007/aaaaa/main/KitsuHub.lua"
+					local SCRIPT_URL = "https://raw.githubusercontent.com/baokhangle007/KIT_CET/main/atlas_kitcet.lua"
 					if type(ss.room) ~= "string" then ss.room = "" end
 					if tonumber(ss.altwait) == nil then ss.altwait = 600 end
 					if tonumber(ss.delay) == nil then ss.delay = 0 end
